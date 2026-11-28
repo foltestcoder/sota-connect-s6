@@ -1,0 +1,4 @@
+#!/bin/sh
+# Back off after a failure. s6 handles explicit stop requests.
+if [ "$1" != 0 ]; then sleep 5; fi
+exit 0

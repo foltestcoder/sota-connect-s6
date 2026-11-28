@@ -1,0 +1,6 @@
+/pkg/
+/src/
+*.pkg.tar.*
+/SHA256SUMS
+/filter.bpf
+/make-filter

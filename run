@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin
+runtime=/run/sota-connect
+state=/var/lib/sota-connect
+group=sota-connect
+daemon=/usr/libexec/sota-connect/kittend
+
+install -d -o root -g "$group" -m 0750 "$runtime"
+install -d -o root -g "$group" -m 0710 "$state"
+exec setpriv --no-new-privs --regid "$group" --clear-groups \
+    bwrap --ro-bind / / --dev /dev --dev-bind /dev/net/tun /dev/net/tun \
+    --ro-bind /proc /proc --tmpfs /tmp --tmpfs /var/tmp \
+    --tmpfs /home --tmpfs /root --tmpfs /run/user \
+    --bind "$runtime" "$runtime" --bind "$state" "$state" --chdir / \
+    --cap-drop ALL --cap-add CAP_NET_ADMIN --cap-add CAP_NET_RAW \
+    --cap-add CAP_NET_BIND_SERVICE --cap-add CAP_CHOWN --cap-add CAP_FOWNER \
+    --cap-add CAP_SYS_PTRACE --cap-add CAP_DAC_READ_SEARCH --seccomp 3 \
+    -- "$daemon" --state-dir "$state" --endpoint "$runtime/kittend.sock" \
+    --socket-group "$group" 3</usr/share/sota-connect-s6/filter.bpf
